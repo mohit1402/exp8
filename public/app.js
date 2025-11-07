@@ -2,18 +2,50 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const addPhotoForm = document.getElementById('add-photo-form');
     const portfolioGrid = document.getElementById('portfolio-grid');
-        // NEW
+    const logoutBtn = document.getElementById('logout-btn');
+    const welcomeUser = document.getElementById('welcome-user');
+
+    // Get token and username from localStorage
+    const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    
+    // API URL (now relative)
     const apiUrl = '/api/photos';
+
+    // Check if token exists (auth.js should have already redirected, but this is a safety net)
+    if (!token) {
+        window.location.href = '/login.html';
+        return; // Stop script execution
+    }
+
+    // Display welcome message
+    if (username) {
+        welcomeUser.textContent = `Welcome, ${username}!`;
+    }
+
+    // --- Prepare Auth Headers ---
+    const authHeaders = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
 
     /**
      * Fetches all photos from the API and displays them
      */
     const fetchPhotos = async () => {
         try {
-            const response = await fetch(apiUrl);
-            if (!response.ok) throw new Error('Network response was not ok');
-            const photos = await response.json();
+            const response = await fetch(apiUrl, {
+                headers: { 'Authorization': `Bearer ${token}` } // Send token
+            });
             
+            if (response.status === 401) { // Token is invalid or expired
+                 alert('Session expired. Please log in again.');
+                 handleLogout();
+                 return;
+            }
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            const photos = await response.json();
             displayPhotos(photos);
 
         } catch (error) {
@@ -24,10 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /**
      * Renders the photos into the portfolio grid
-     * @param {Array} photos - An array of photo objects
      */
     const displayPhotos = (photos) => {
-        portfolioGrid.innerHTML = ''; // Clear existing photos
+        // (This function is UNCHANGED from Exercise 8)
+        portfolioGrid.innerHTML = ''; 
         
         if (photos.length === 0) {
             portfolioGrid.innerHTML = '<p>No photos in the portfolio yet.</p>';
@@ -57,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * Handles the form submission for adding a new photo
      */
     addPhotoForm.addEventListener('submit', async (e) => {
-        e.preventDefault(); // Prevent default form submission
+        e.preventDefault(); 
 
         const title = document.getElementById('title').value;
         const description = document.getElementById('description').value;
@@ -69,9 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(apiUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: authHeaders, // Send auth headers
                 body: JSON.stringify(newPhoto),
             });
 
@@ -79,7 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error('Failed to add photo');
             }
 
-            // Clear the form and refresh the photo list
             addPhotoForm.reset();
             fetchPhotos();
 
@@ -90,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /**
-     * Handles clicks on the delete buttons using event delegation
+     * Handles clicks on the delete buttons
      */
     portfolioGrid.addEventListener('click', async (e) => {
         if (e.target.classList.contains('delete-btn')) {
@@ -103,13 +132,13 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const response = await fetch(`${apiUrl}/${photoId}`, {
                     method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` } // Send token
                 });
 
                 if (!response.ok) {
                     throw new Error('Failed to delete photo');
                 }
                 
-                // Refresh the photo list
                 fetchPhotos();
 
             } catch (error) {
@@ -119,6 +148,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Initial load of photos when the page starts
+    /**
+     * Handles user logout
+     */
+    const handleLogout = () => {
+        // Clear user data from storage
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        // Redirect to login page
+        window.location.href = '/login.html';
+    };
+
+    // Add event listener for the logout button
+    logoutBtn.addEventListener('click', handleLogout);
+
+    // Initial load of photos
     fetchPhotos();
 });

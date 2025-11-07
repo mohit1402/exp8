@@ -1,3 +1,102 @@
+/* --- ADD THESE STYLES TO YOUR EXISTING style.css --- */
+
+/* Auth Form Styles */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f4f7f6;
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.auth-form h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #34495e;
+}
+
+.auth-form .form-group {
+    margin-bottom: 20px;
+}
+
+.auth-form button[type="submit"] {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.auth-form button[type="submit"]:hover {
+    background-color: #2980b9;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 20px;
+    color: #555;
+}
+
+.auth-switch a {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.error-text {
+    color: #e74c3c;
+    text-align: center;
+    margin-bottom: 15px;
+    min-height: 1.2em; /* Prevents layout jump */
+}
+
+
+/* Header Controls (Logout Button) */
+.header-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+#welcome-user {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+#logout-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#logout-btn:hover {
+    background: #c0392b;
+}
+
+/* --- (Your existing photo styles continue below) --- */
 /* Basic Reset & Body Styling */
 * {
     box-sizing: border-box;
